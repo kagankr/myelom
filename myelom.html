@@ -1,0 +1,854 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MGRS Değerlendirme — MEÜTF Nefroloji</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@400;500;600;700&family=IBM+Plex+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#F5F4EF;
+  --panel:#FFFFFF;
+  --ink:#1F2A37;
+  --ink-soft:#475569;
+  --muted:#8A93A0;
+  --line:#E3E1DA;
+  --line-strong:#CFCDC4;
+  --primary:#2D4A5F;
+  --primary-soft:#5A7384;
+  --accent:#B8935E;
+  --green:#3F6B4A;
+  --green-bg:#E8EEE5;
+  --amber:#B8862F;
+  --amber-bg:#FAF1D8;
+  --red:#9F3B3B;
+  --red-bg:#F6E2DE;
+  --slate-bg:#EEF1F4;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;
+  font-family:'IBM Plex Sans',system-ui,-apple-system,sans-serif;
+  background:var(--bg);
+  color:var(--ink);
+  font-size:15px;
+  line-height:1.55;
+  -webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:920px;margin:0 auto;padding:24px 18px 80px}
+header{
+  border-bottom:2px solid var(--primary);
+  padding-bottom:18px;margin-bottom:24px;
+}
+.brand{
+  font-family:'IBM Plex Sans',sans-serif;
+  font-size:11px;letter-spacing:0.18em;text-transform:uppercase;
+  color:var(--accent);font-weight:500;margin-bottom:6px;
+}
+h1{
+  font-family:'Fraunces',serif;font-weight:600;
+  margin:0 0 6px 0;font-size:28px;line-height:1.15;color:var(--primary);
+  letter-spacing:-0.01em;
+}
+.subtitle{color:var(--ink-soft);font-size:14px;font-style:italic;margin-bottom:4px}
+.author{font-size:11.5px;color:var(--muted);margin-top:10px}
+
+section{
+  background:var(--panel);
+  border:1px solid var(--line);
+  border-radius:8px;
+  padding:18px 20px;
+  margin-bottom:16px;
+}
+section h2{
+  font-family:'Fraunces',serif;font-weight:600;font-size:18px;
+  margin:0 0 4px 0;color:var(--primary);
+  display:flex;align-items:baseline;gap:10px;
+}
+section h2 .num{
+  font-size:12px;font-family:'IBM Plex Sans';font-weight:600;
+  background:var(--primary);color:#fff;padding:2px 8px;border-radius:10px;
+  letter-spacing:0.05em;
+}
+section .hint{font-size:12.5px;color:var(--muted);margin:0 0 14px 0}
+
+label{display:block;font-size:13px;font-weight:500;color:var(--ink-soft);margin-bottom:5px}
+input[type=number],input[type=text],select{
+  width:100%;padding:8px 10px;font-family:inherit;font-size:14px;
+  border:1px solid var(--line-strong);border-radius:5px;background:#fff;color:var(--ink);
+  transition:border 0.15s,box-shadow 0.15s;
+}
+input[type=number]:focus,input[type=text]:focus,select:focus{
+  outline:none;border-color:var(--primary);box-shadow:0 0 0 3px rgba(45,74,95,0.12);
+}
+input:disabled,select:disabled{background:#F6F5F0;color:var(--muted);cursor:not-allowed}
+
+.grid{display:grid;gap:12px}
+.grid-2{grid-template-columns:repeat(auto-fit,minmax(180px,1fr))}
+.grid-3{grid-template-columns:repeat(auto-fit,minmax(140px,1fr))}
+
+.assay-choice{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.assay-choice label{
+  cursor:pointer;flex:1;min-width:130px;padding:9px 12px;border:1px solid var(--line-strong);
+  border-radius:6px;background:#fff;text-align:center;font-size:13px;margin:0;
+  display:flex;align-items:center;justify-content:center;transition:all 0.15s;
+}
+.assay-choice input{display:none}
+.assay-choice input:checked + span{color:var(--primary);font-weight:600}
+.assay-choice label:has(input:checked){
+  border-color:var(--primary);background:rgba(45,74,95,0.06);
+}
+
+.test-block{
+  border:1px solid var(--line);border-radius:6px;
+  padding:0;margin-bottom:10px;background:#fff;overflow:hidden;
+}
+.test-head{
+  padding:11px 14px;background:var(--slate-bg);
+  display:flex;align-items:center;gap:10px;cursor:pointer;
+  border-bottom:1px solid transparent;user-select:none;
+}
+.test-head input{margin:0;cursor:pointer;width:16px;height:16px;accent-color:var(--primary)}
+.test-head .test-name{font-weight:500;font-size:14px;flex:1}
+.test-head .test-tag{
+  font-size:10.5px;color:var(--muted);letter-spacing:0.05em;text-transform:uppercase;
+}
+.test-body{padding:12px 14px;display:none;border-top:1px solid var(--line)}
+.test-block.active .test-head{background:rgba(45,74,95,0.08)}
+.test-block.active .test-body{display:block}
+.test-block.active .test-name{color:var(--primary);font-weight:600}
+
+.ratio-show{
+  display:inline-block;padding:4px 10px;background:var(--slate-bg);
+  border-radius:4px;font-family:'Fraunces',serif;font-size:14px;
+  color:var(--primary);font-weight:600;
+}
+.unit{font-size:12px;color:var(--muted);font-weight:400}
+
+.clin-row{display:flex;align-items:center;gap:8px;padding:6px 0;font-size:13.5px}
+.clin-row input[type=checkbox]{width:16px;height:16px;accent-color:var(--primary);margin:0}
+
+.btn-run{
+  width:100%;padding:14px;font-family:'Fraunces',serif;font-weight:600;font-size:17px;
+  background:var(--primary);color:#fff;border:none;border-radius:7px;cursor:pointer;
+  letter-spacing:0.01em;transition:background 0.15s;margin-top:6px;
+}
+.btn-run:hover{background:#22384A}
+.btn-run:disabled{background:var(--muted);cursor:not-allowed}
+
+.result{display:none;margin-top:20px}
+.result.show{display:block;animation:fadeIn 0.25s ease-out}
+@keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+.verdict{
+  padding:18px 20px;border-radius:8px;margin-bottom:14px;
+  display:flex;gap:14px;align-items:flex-start;
+}
+.verdict .vicon{
+  font-family:'Fraunces',serif;font-weight:700;font-size:22px;
+  width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  flex-shrink:0;
+}
+.verdict h3{margin:0 0 4px 0;font-family:'Fraunces',serif;font-size:19px;font-weight:600}
+.verdict p{margin:0;font-size:14px;line-height:1.5}
+.v-red{background:var(--red-bg);border-left:4px solid var(--red)}
+.v-red .vicon{background:var(--red);color:#fff}
+.v-red h3{color:var(--red)}
+.v-amber{background:var(--amber-bg);border-left:4px solid var(--amber)}
+.v-amber .vicon{background:var(--amber);color:#fff}
+.v-amber h3{color:var(--amber)}
+.v-green{background:var(--green-bg);border-left:4px solid var(--green)}
+.v-green .vicon{background:var(--green);color:#fff}
+.v-green h3{color:var(--green)}
+
+.panel{
+  background:var(--panel);border:1px solid var(--line);border-radius:7px;
+  padding:14px 18px;margin-bottom:12px;
+}
+.panel h4{
+  margin:0 0 10px 0;font-family:'Fraunces',serif;font-size:15px;font-weight:600;
+  color:var(--primary);letter-spacing:0.01em;
+  border-bottom:1px solid var(--line);padding-bottom:6px;
+}
+.panel ul{margin:6px 0;padding-left:20px;font-size:13.5px;line-height:1.65}
+.panel li{margin-bottom:4px}
+.panel li.pos{color:var(--ink)}
+.panel li.neg{color:var(--ink-soft)}
+.panel li.warn{color:var(--amber)}
+.tag{
+  display:inline-block;padding:1px 7px;border-radius:3px;font-size:11px;
+  font-weight:600;letter-spacing:0.04em;text-transform:uppercase;margin-left:4px;
+}
+.tag-pos{background:var(--red-bg);color:var(--red)}
+.tag-neg{background:var(--green-bg);color:var(--green)}
+.tag-miss{background:var(--amber-bg);color:var(--amber)}
+
+.foot-note{
+  margin-top:24px;padding:14px 18px;background:#F0EFE9;
+  border-radius:6px;font-size:12px;line-height:1.6;color:var(--ink-soft);
+}
+.foot-note strong{color:var(--primary)}
+
+.error{
+  background:var(--red-bg);color:var(--red);padding:10px 14px;border-radius:5px;
+  font-size:13px;margin-top:10px;display:none;
+}
+.error.show{display:block}
+
+@media (max-width:520px){
+  .wrap{padding:18px 12px 60px}
+  h1{font-size:22px}
+  section{padding:14px}
+  .verdict{flex-direction:column;gap:10px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <div class="brand">Mersin Üniversitesi Tıp Fakültesi · Nefroloji Bilim Dalı</div>
+  <h1>MGRS Değerlendirme Aracı</h1>
+  <div class="subtitle">Monoclonal Gammopathy of Renal Significance — Tarama & Değerlendirme</div>
+  <div class="author">Dr. Kağan Karamustafalıoğlu</div>
+</header>
+
+<!-- ========== 1. ASSAY & CUT-OFF ========== -->
+<section>
+  <h2><span class="num">1</span>Lab Yöntemi & Referans Aralık</h2>
+  <p class="hint">Hastanenizin kullandığı sFLC kitini seçin; gerekirse cut-off'ları özelleştirin.</p>
+
+  <div class="assay-choice">
+    <label><input type="radio" name="assay" value="freelite" checked><span>Freelite® (Binding Site)</span></label>
+    <label><input type="radio" name="assay" value="nlatex"><span>N Latex FLC (Siemens)</span></label>
+    <label><input type="radio" name="assay" value="custom"><span>Özelleştir</span></label>
+  </div>
+
+  <div class="grid grid-2">
+    <div>
+      <label>κ/λ normal aralık (eGFR ≥60)</label>
+      <div style="display:flex;gap:6px;align-items:center">
+        <input type="number" step="0.01" id="ratio_lo" value="0.26">
+        <span style="color:var(--muted)">–</span>
+        <input type="number" step="0.01" id="ratio_hi" value="1.65">
+      </div>
+    </div>
+    <div>
+      <label>κ/λ renal aralık (eGFR &lt;60)</label>
+      <div style="display:flex;gap:6px;align-items:center">
+        <input type="number" step="0.01" id="ratio_renal_lo" value="0.37">
+        <span style="color:var(--muted)">–</span>
+        <input type="number" step="0.01" id="ratio_renal_hi" value="3.10">
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ========== 2. KLİNİK BİLGİ ========== -->
+<section>
+  <h2><span class="num">2</span>Klinik Bilgi</h2>
+  <p class="hint">Renal yetmezlik κ/λ yorum aralığını değiştirir; renal bulgu varlığı MGRS olasılığını etkiler.</p>
+
+  <div class="grid grid-3">
+    <div>
+      <label>eGFR <span class="unit">(mL/dk/1.73m²)</span></label>
+      <input type="number" id="egfr" step="1" placeholder="örn. 45">
+    </div>
+    <div>
+      <label>Yaş <span class="unit">(yıl)</span></label>
+      <input type="number" id="age" step="1" placeholder="örn. 62">
+    </div>
+  </div>
+
+  <div style="margin-top:12px">
+    <div class="clin-row"><input type="checkbox" id="cl_proteinuria"><label for="cl_proteinuria" style="margin:0">Açıklanamayan proteinüri (özellikle albümin baskın değil veya nefrotik)</label></div>
+    <div class="clin-row"><input type="checkbox" id="cl_aki"><label for="cl_aki" style="margin:0">Açıklanamayan AKI / CKD progresyonu</label></div>
+    <div class="clin-row"><input type="checkbox" id="cl_hematuria"><label for="cl_hematuria" style="margin:0">Glomerüler hematüri (dismorfik eritrosit, eritrosit silendiri)</label></div>
+    <div class="clin-row"><input type="checkbox" id="cl_biopsy"><label for="cl_biopsy" style="margin:0">Böbrek biyopsisinde monoklonal birikim / amiloid / MIDD / PGNMID düşündüren patern</label></div>
+  </div>
+</section>
+
+<!-- ========== 3. LAB SONUÇLARI ========== -->
+<section>
+  <h2><span class="num">3</span>Lab Sonuçları</h2>
+  <p class="hint">En az bir test girilmeli. Yapılan testleri işaretleyin; eksik bırakılanlar sonuçta belirtilecek.</p>
+
+  <!-- Serum sFLC -->
+  <div class="test-block" id="block_sflc">
+    <label class="test-head">
+      <input type="checkbox" id="chk_sflc">
+      <span class="test-name">Serum sFLC (κ, λ)</span>
+      <span class="test-tag">en hassas</span>
+    </label>
+    <div class="test-body">
+      <div class="grid grid-3">
+        <div>
+          <label>Serum κ <span class="unit">(mg/L)</span></label>
+          <input type="number" step="0.01" id="sflc_k" placeholder="örn. 18.5">
+        </div>
+        <div>
+          <label>Serum λ <span class="unit">(mg/L)</span></label>
+          <input type="number" step="0.01" id="sflc_l" placeholder="örn. 14.2">
+        </div>
+        <div>
+          <label>κ/λ oranı</label>
+          <div class="ratio-show" id="sflc_ratio">—</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- İdrar FLC -->
+  <div class="test-block" id="block_uflc">
+    <label class="test-head">
+      <input type="checkbox" id="chk_uflc">
+      <span class="test-name">İdrar Serbest Hafif Zincir (κ, λ)</span>
+      <span class="test-tag">opsiyonel</span>
+    </label>
+    <div class="test-body">
+      <div class="grid grid-3">
+        <div>
+          <label>İdrar κ <span class="unit">(mg/L)</span></label>
+          <input type="number" step="0.01" id="uflc_k" placeholder="örn. 5.2">
+        </div>
+        <div>
+          <label>İdrar λ <span class="unit">(mg/L)</span></label>
+          <input type="number" step="0.01" id="uflc_l" placeholder="örn. 3.1">
+        </div>
+        <div>
+          <label>κ/λ oranı</label>
+          <div class="ratio-show" id="uflc_ratio">—</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SPEP -->
+  <div class="test-block" id="block_spep">
+    <label class="test-head">
+      <input type="checkbox" id="chk_spep">
+      <span class="test-name">Serum Protein Elektroforezi (SPEP)</span>
+      <span class="test-tag">kantitatif</span>
+    </label>
+    <div class="test-body">
+      <div class="grid grid-2">
+        <div>
+          <label>M-spike <span class="unit">(g/dL)</span></label>
+          <input type="number" step="0.01" id="spep_mspike" placeholder="0 → yok">
+        </div>
+        <div>
+          <label>Gamma globulin <span class="unit">(g/dL, opsiyonel)</span></label>
+          <input type="number" step="0.01" id="spep_gamma" placeholder="opsiyonel">
+        </div>
+      </div>
+      <div class="clin-row" style="margin-top:8px">
+        <input type="checkbox" id="spep_polyclonal_low">
+        <label for="spep_polyclonal_low" style="margin:0">Hipogamaglobulinemi / poliklonal gamma baskılanması var</label>
+      </div>
+    </div>
+  </div>
+
+  <!-- UPEP -->
+  <div class="test-block" id="block_upep">
+    <label class="test-head">
+      <input type="checkbox" id="chk_upep">
+      <span class="test-name">İdrar Protein Elektroforezi (UPEP)</span>
+      <span class="test-tag">light chain</span>
+    </label>
+    <div class="test-body">
+      <div class="grid grid-2">
+        <div>
+          <label>Numune tipi</label>
+          <select id="upep_type">
+            <option value="24h">24 saatlik idrar</option>
+            <option value="spot">Spot idrar</option>
+          </select>
+        </div>
+        <div>
+          <label>24h total idrar protein <span class="unit">(mg, opsiyonel)</span></label>
+          <input type="number" step="1" id="upep_total" placeholder="örn. 1800">
+        </div>
+      </div>
+      <div class="clin-row" style="margin-top:8px">
+        <input type="checkbox" id="upep_band">
+        <label for="upep_band" style="margin:0">UPEP'te monoklonal bant (Bence Jones) saptandı</label>
+      </div>
+    </div>
+  </div>
+
+  <!-- Serum IFE -->
+  <div class="test-block" id="block_sife">
+    <label class="test-head">
+      <input type="checkbox" id="chk_sife">
+      <span class="test-name">Serum İmmünfiksasyon (IFE)</span>
+      <span class="test-tag">en spesifik</span>
+    </label>
+    <div class="test-body">
+      <label>Sonuç</label>
+      <select id="sife_result">
+        <option value="neg">Monoklonal bant yok</option>
+        <option value="IgG-kappa">IgG κ</option>
+        <option value="IgG-lambda">IgG λ</option>
+        <option value="IgA-kappa">IgA κ</option>
+        <option value="IgA-lambda">IgA λ</option>
+        <option value="IgM-kappa">IgM κ</option>
+        <option value="IgM-lambda">IgM λ</option>
+        <option value="IgD-kappa">IgD κ</option>
+        <option value="IgD-lambda">IgD λ</option>
+        <option value="LC-kappa">Sadece hafif zincir κ</option>
+        <option value="LC-lambda">Sadece hafif zincir λ</option>
+        <option value="biclonal">Biklonal</option>
+      </select>
+    </div>
+  </div>
+
+  <!-- İdrar IFE -->
+  <div class="test-block" id="block_uife">
+    <label class="test-head">
+      <input type="checkbox" id="chk_uife">
+      <span class="test-name">İdrar İmmünfiksasyon (UIFE)</span>
+      <span class="test-tag">light chain MGRS</span>
+    </label>
+    <div class="test-body">
+      <label>Sonuç</label>
+      <select id="uife_result">
+        <option value="neg">Monoklonal bant yok</option>
+        <option value="kappa">Hafif zincir κ</option>
+        <option value="lambda">Hafif zincir λ</option>
+        <option value="intact-kappa">İntakt Ig κ</option>
+        <option value="intact-lambda">İntakt Ig λ</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="error" id="err_msg">En az bir test seçmeli ve değerlerini girmelisiniz.</div>
+  <button class="btn-run" id="btnRun">Algoritmayı Çalıştır</button>
+</section>
+
+<!-- ========== SONUÇ ========== -->
+<div class="result" id="resultPanel"></div>
+
+<div class="foot-note">
+  <strong>Kullanım notu.</strong> Bu araç MGRS taraması ve klinik akıl yürütme için tasarlanmıştır; nihai tanı için renal biyopsi (immün boyama: κ/λ hafif zincir, IgG alt sınıfları, Kongo kırmızısı), kemik iliği biyopsisi ve hematoloji değerlendirmesi gereklidir.<br>
+  <strong>Referanslar:</strong> Leung N et al. Kidney Int 2019 (IKMG MGRS consensus); Hutchison CA et al. Clin J Am Soc Nephrol 2008 (sFLC + IFE strateji); Katzmann JA et al. Clin Chem 2002 (Freelite referans aralıkları); Long TE et al. Clin Chem 2018 (N Latex referans).
+</div>
+
+</div>
+
+<script>
+// ===== Assay presets =====
+const ASSAY_PRESETS = {
+  freelite: { ratio_lo:0.26, ratio_hi:1.65, ratio_renal_lo:0.37, ratio_renal_hi:3.10 },
+  nlatex:   { ratio_lo:0.31, ratio_hi:1.56, ratio_renal_lo:0.37, ratio_renal_hi:3.10 },
+};
+
+// Apply preset on assay change
+document.querySelectorAll('input[name="assay"]').forEach(r => {
+  r.addEventListener('change', () => {
+    const v = r.value;
+    const isCustom = v === 'custom';
+    ['ratio_lo','ratio_hi','ratio_renal_lo','ratio_renal_hi'].forEach(id => {
+      document.getElementById(id).disabled = !isCustom && v !== 'custom';
+    });
+    if (ASSAY_PRESETS[v]) {
+      const p = ASSAY_PRESETS[v];
+      document.getElementById('ratio_lo').value = p.ratio_lo;
+      document.getElementById('ratio_hi').value = p.ratio_hi;
+      document.getElementById('ratio_renal_lo').value = p.ratio_renal_lo;
+      document.getElementById('ratio_renal_hi').value = p.ratio_renal_hi;
+    }
+  });
+});
+// Initially disable cut-offs (Freelite preset)
+['ratio_lo','ratio_hi','ratio_renal_lo','ratio_renal_hi'].forEach(id => {
+  document.getElementById(id).disabled = true;
+});
+
+// ===== Test block toggle =====
+['sflc','uflc','spep','upep','sife','uife'].forEach(name => {
+  const chk = document.getElementById('chk_' + name);
+  const block = document.getElementById('block_' + name);
+  chk.addEventListener('change', () => {
+    block.classList.toggle('active', chk.checked);
+  });
+});
+
+// ===== Live ratio calculation =====
+function bindRatio(kId, lId, outId) {
+  const k = document.getElementById(kId);
+  const l = document.getElementById(lId);
+  const out = document.getElementById(outId);
+  const upd = () => {
+    const kv = parseFloat(k.value), lv = parseFloat(l.value);
+    if (!isNaN(kv) && !isNaN(lv) && lv > 0) {
+      out.textContent = (kv/lv).toFixed(2);
+    } else { out.textContent = '—'; }
+  };
+  k.addEventListener('input', upd);
+  l.addEventListener('input', upd);
+}
+bindRatio('sflc_k','sflc_l','sflc_ratio');
+bindRatio('uflc_k','uflc_l','uflc_ratio');
+
+// ===== Main evaluation =====
+document.getElementById('btnRun').addEventListener('click', () => {
+  const err = document.getElementById('err_msg');
+  err.classList.remove('show');
+
+  // Collect inputs
+  const ratio_lo = parseFloat(document.getElementById('ratio_lo').value);
+  const ratio_hi = parseFloat(document.getElementById('ratio_hi').value);
+  const ratio_renal_lo = parseFloat(document.getElementById('ratio_renal_lo').value);
+  const ratio_renal_hi = parseFloat(document.getElementById('ratio_renal_hi').value);
+  const egfr = parseFloat(document.getElementById('egfr').value);
+  const age = parseFloat(document.getElementById('age').value);
+  const useRenal = !isNaN(egfr) && egfr < 60;
+  const lo = useRenal ? ratio_renal_lo : ratio_lo;
+  const hi = useRenal ? ratio_renal_hi : ratio_hi;
+
+  const clin = {
+    proteinuria: document.getElementById('cl_proteinuria').checked,
+    aki: document.getElementById('cl_aki').checked,
+    hematuria: document.getElementById('cl_hematuria').checked,
+    biopsy: document.getElementById('cl_biopsy').checked,
+  };
+  const anyClin = clin.proteinuria || clin.aki || clin.hematuria || clin.biopsy;
+
+  const tests = {
+    sflc: document.getElementById('chk_sflc').checked,
+    uflc: document.getElementById('chk_uflc').checked,
+    spep: document.getElementById('chk_spep').checked,
+    upep: document.getElementById('chk_upep').checked,
+    sife: document.getElementById('chk_sife').checked,
+    uife: document.getElementById('chk_uife').checked,
+  };
+  const nDone = Object.values(tests).filter(Boolean).length;
+  if (nDone === 0) {
+    err.textContent = 'En az bir test seçmeli ve değerlerini girmelisiniz.';
+    err.classList.add('show');
+    return;
+  }
+
+  // Parse values
+  const findings = []; // {test, result, status, text}
+  const monoclonal_evidence = []; // string descriptions
+  let lcOnly = false, kappaClone = false, lambdaClone = false;
+  let intactIg = false;
+
+  // --- sFLC ---
+  if (tests.sflc) {
+    const k = parseFloat(document.getElementById('sflc_k').value);
+    const l = parseFloat(document.getElementById('sflc_l').value);
+    if (isNaN(k) || isNaN(l) || l<=0) {
+      findings.push({test:'Serum sFLC', status:'incomplete', text:'κ ve λ değerleri eksik/geçersiz.'});
+    } else {
+      const ratio = k/l;
+      const rangeNote = useRenal ? `renal aralık ${lo}–${hi}` : `normal aralık ${lo}–${hi}`;
+      if (ratio < lo) {
+        findings.push({test:'Serum sFLC', status:'pos',
+          text:`κ/λ = ${ratio.toFixed(2)} (düşük; ${rangeNote}) → <strong>λ klonu lehine</strong>. κ=${k}, λ=${l} mg/L.`});
+        monoclonal_evidence.push('Serum κ/λ oranı düşük');
+        lambdaClone = true;
+      } else if (ratio > hi) {
+        findings.push({test:'Serum sFLC', status:'pos',
+          text:`κ/λ = ${ratio.toFixed(2)} (yüksek; ${rangeNote}) → <strong>κ klonu lehine</strong>. κ=${k}, λ=${l} mg/L.`});
+        monoclonal_evidence.push('Serum κ/λ oranı yüksek');
+        kappaClone = true;
+      } else {
+        findings.push({test:'Serum sFLC', status:'neg',
+          text:`κ/λ = ${ratio.toFixed(2)} (normal; ${rangeNote}). κ=${k}, λ=${l} mg/L.`});
+      }
+      // Çok yüksek FLC vurgusu
+      const involved = ratio > hi ? k : (ratio < lo ? l : Math.max(k,l));
+      if (involved >= 100 && (ratio > hi || ratio < lo)) {
+        findings.push({test:'Serum sFLC', status:'warn',
+          text:`<strong>İlgili hafif zincir ≥100 mg/L</strong> — IMWG SLiM kriterleri açısından dikkat (sFLC oranı ≥100 ile birlikte aktif MM kriteri olabilir).`});
+      }
+    }
+  }
+
+  // --- Idrar FLC ---
+  if (tests.uflc) {
+    const k = parseFloat(document.getElementById('uflc_k').value);
+    const l = parseFloat(document.getElementById('uflc_l').value);
+    if (isNaN(k) || isNaN(l) || l<=0) {
+      findings.push({test:'İdrar FLC', status:'incomplete', text:'κ ve λ değerleri eksik/geçersiz.'});
+    } else {
+      const ratio = k/l;
+      // Idrar için referans aralık standardize değil; aşırı oran sapmaları anlamlı
+      if (ratio > 4 || ratio < 0.2) {
+        findings.push({test:'İdrar FLC', status:'pos',
+          text:`İdrar κ/λ = ${ratio.toFixed(2)} (belirgin sapma) → klonal light chain ekskresyonu lehine. κ=${k}, λ=${l} mg/L.`});
+        monoclonal_evidence.push('İdrar κ/λ oranı belirgin sapmış');
+        lcOnly = true;
+        if (ratio > 4) kappaClone = true; else lambdaClone = true;
+      } else {
+        findings.push({test:'İdrar FLC', status:'neg',
+          text:`İdrar κ/λ = ${ratio.toFixed(2)} (anlamlı sapma yok). κ=${k}, λ=${l} mg/L.`});
+      }
+    }
+  }
+
+  // --- SPEP ---
+  if (tests.spep) {
+    const m = parseFloat(document.getElementById('spep_mspike').value);
+    const lowGamma = document.getElementById('spep_polyclonal_low').checked;
+    if (isNaN(m)) {
+      findings.push({test:'SPEP', status:'incomplete', text:'M-spike değeri girilmemiş.'});
+    } else if (m >= 0.1) {
+      findings.push({test:'SPEP', status:'pos',
+        text:`M-spike = <strong>${m.toFixed(2)} g/dL</strong> → monoklonal protein saptandı.`});
+      monoclonal_evidence.push(`SPEP M-spike ${m.toFixed(2)} g/dL`);
+      intactIg = true;
+      if (m >= 3.0) {
+        findings.push({test:'SPEP', status:'warn',
+          text:'M-spike ≥3 g/dL — MGUS sınırı aşıldı; smoldering myeloma / aktif MM açısından stratifikasyon gerekli.'});
+      } else if (m >= 1.5) {
+        findings.push({test:'SPEP', status:'warn',
+          text:'M-spike ≥1.5 g/dL — kemik iliği biyopsisi mutlaka düşünülmeli.'});
+      }
+    } else {
+      findings.push({test:'SPEP', status:'neg',
+        text:`M-spike yok (${isNaN(m)?'—':m.toFixed(2)} g/dL). SPEP, light chain MGRS'yi atlayabilir.`});
+    }
+    if (lowGamma) {
+      findings.push({test:'SPEP', status:'warn',
+        text:'Hipogamaglobulinemi / poliklonal gamma baskılanması — AL amiloidoz veya yüksek tümör yüküne ait klonun immün baskılaması olabilir.'});
+    }
+  }
+
+  // --- UPEP ---
+  if (tests.upep) {
+    const band = document.getElementById('upep_band').checked;
+    const total = parseFloat(document.getElementById('upep_total').value);
+    const type = document.getElementById('upep_type').value;
+    if (band) {
+      findings.push({test:'UPEP', status:'pos',
+        text:`UPEP'te monoklonal bant (Bence Jones) (+) — <strong>idrar light chain ekskresyonu</strong>${!isNaN(total)?', 24h protein '+total+' mg':''}.`});
+      monoclonal_evidence.push('UPEP\'te monoklonal bant');
+      lcOnly = true;
+    } else {
+      findings.push({test:'UPEP', status:'neg',
+        text:`UPEP'te monoklonal bant yok${!isNaN(total)?' (24h protein '+total+' mg)':''}. ${type==='spot'?'<em>Not: spot örnek 24h kadar duyarlı değildir.</em>':''}`});
+    }
+  }
+
+  // --- Serum IFE ---
+  if (tests.sife) {
+    const r = document.getElementById('sife_result').value;
+    if (r === 'neg') {
+      findings.push({test:'Serum IFE', status:'neg', text:'Serum IFE: monoklonal bant yok (en spesifik test negatif).'});
+    } else {
+      findings.push({test:'Serum IFE', status:'pos',
+        text:`Serum IFE: <strong>${r}</strong> monoklonal bant saptandı.`});
+      monoclonal_evidence.push(`Serum IFE: ${r}`);
+      if (r.startsWith('LC-')) lcOnly = true;
+      else intactIg = true;
+      if (r.includes('kappa')) kappaClone = true;
+      if (r.includes('lambda')) lambdaClone = true;
+      if (r === 'biclonal') { kappaClone = true; lambdaClone = true; }
+    }
+  }
+
+  // --- Idrar IFE ---
+  if (tests.uife) {
+    const r = document.getElementById('uife_result').value;
+    if (r === 'neg') {
+      findings.push({test:'İdrar IFE', status:'neg', text:'İdrar IFE: monoklonal bant yok.'});
+    } else {
+      findings.push({test:'İdrar IFE', status:'pos',
+        text:`İdrar IFE: <strong>${r}</strong> monoklonal protein saptandı.`});
+      monoclonal_evidence.push(`İdrar IFE: ${r}`);
+      if (r.includes('kappa')) kappaClone = true;
+      if (r.includes('lambda')) lambdaClone = true;
+      if (r.startsWith('intact')) intactIg = true; else lcOnly = true;
+    }
+  }
+
+  // ===== Eksik testler =====
+  const missing = [];
+  const testInfo = {
+    sflc: {name:'Serum sFLC (κ/λ)',
+      why:'En hassas tarama testi; özellikle light chain MGRS\'de tek pozitif test olabilir. Renal yetmezlikte renal aralık kullanılır.'},
+    sife: {name:'Serum İmmünfiksasyon',
+      why:'En spesifik test; düşük konsantrasyonlu monoklonal bantları (SPEP\'in atlayabileceği) saptar. sFLC + IFE birlikte >%99 duyarlılık.'},
+    spep: {name:'SPEP',
+      why:'Kantitatif M-spike ölçümü ve poliklonal gamma değerlendirmesi için gerekli.'},
+    upep: {name:'UPEP (24h)',
+      why:'Light chain ekskresyonunun kantitatif değerlendirmesi; AL amiloidoz ve light chain MGRS taramasında kritik.'},
+    uife: {name:'İdrar İmmünfiksasyon',
+      why:'İzole light chain hastalığı (light chain MGRS) saptamada idrar IFE daha duyarlıdır.'},
+    uflc: {name:'İdrar FLC (κ/λ)',
+      why:'UPEP/UIFE\'ye alternatif/destekleyici; bazı merkezlerde rutin değil.'}
+  };
+  Object.entries(tests).forEach(([k,done]) => {
+    if (!done) missing.push({key:k, ...testInfo[k]});
+  });
+
+  // ===== Karar verme =====
+  const nPositive = monoclonal_evidence.length;
+  const sifeDone = tests.sife;
+  const sflcDone = tests.sflc;
+  const upepOrUife = tests.upep || tests.uife;
+  const sifeNegResult = tests.sife && document.getElementById('sife_result').value === 'neg';
+  const sflcNeg = tests.sflc && (() => {
+    const k=parseFloat(document.getElementById('sflc_k').value);
+    const l=parseFloat(document.getElementById('sflc_l').value);
+    if (isNaN(k)||isNaN(l)||l<=0) return false;
+    const r=k/l;
+    return r>=lo && r<=hi;
+  })();
+
+  let verdict = {};
+  let nextSteps = [];
+
+  if (nPositive >= 1) {
+    // Monoklonal gamopati saptandı
+    if (clin.biopsy && anyClin) {
+      verdict = {
+        cls:'v-red', icon:'!', title:'MGRS yüksek olasılık',
+        msg:'Monoklonal gamopati saptandı VE renal bulgular mevcut (biyopside monoklonal birikim paterni dahil). MGRS olarak değerlendirilmelidir.'
+      };
+    } else if (anyClin) {
+      verdict = {
+        cls:'v-red', icon:'!', title:'MGRS şüphesi yüksek',
+        msg:'Monoklonal gamopati (+) ve renal bulgu (+). Tanıyı kesinleştirmek için renal biyopsi (κ/λ + IgG alt sınıf + Kongo kırmızısı boyamalarıyla) zorunlu.'
+      };
+    } else {
+      verdict = {
+        cls:'v-amber', icon:'?', title:'Monoklonal gamopati saptandı — renal anlam belirsiz',
+        msg:'Monoklonal protein/klon mevcut ancak girilen klinik veride renal bulgu işaretlenmemiş. MGUS / SMM / aktif MM ayrımı için hematoloji değerlendirmesi; renal taramada idrar tetkiki ve eGFR takibi.'
+      };
+    }
+    // Sonraki adımlar
+    nextSteps.push('Renal biyopsi → İF\'de κ ve λ hafif zincir boyaması <strong>zorunlu</strong>; ek olarak IgG alt sınıfları (IgG1–4), Kongo kırmızısı (± tioflavin T), gerekirse elektron mikroskopi (immunotaktoid, fibriler GN, "zebra body" cryoglobulin).');
+    nextSteps.push('Kemik iliği aspirasyon + biyopsi → klonal plazma hücre / lenfoid klon değerlendirmesi (akım sitometri, sitogenetik, FISH del17p/t(4;14)/t(14;16)).');
+    nextSteps.push('Hematoloji konsültasyonu (MGRS ortak yönetim).');
+    nextSteps.push('Görüntüleme: düşük doz tüm vücut BT veya WB-MRI / PET-BT (litik lezyon, plazmasitom).');
+    nextSteps.push('İskelet sistemi & hiperkalsemi taraması: Ca, alb-düzeltilmiş Ca, alkalen fosfataz, total protein.');
+    nextSteps.push('Sitomatris: β2-mikroglobulin, LDH, viskozite (özellikle IgM klon), kriyoglobulin, soğuk aglutinin.');
+    if (lcOnly && !intactIg) {
+      nextSteps.push('İzole light chain klon → AL amiloidoz ve LCDD/MIDD ön planda; biyopside Kongo kırmızısı + EM mutlaka.');
+    }
+    if (intactIg && tests.sife && (document.getElementById('sife_result').value.startsWith('IgM'))) {
+      nextSteps.push('IgM monoklonal bant → Waldenström makroglobulinemi, lenfoplazmasitik lenfoma, kriyoglobulinemi (tip I/II) açısından MYD88 L265P mutasyon araştırması ve viskozite.');
+    }
+  } else {
+    // Hiç pozitif yok — eksiklere göre karar
+    if (sifeDone && sflcDone && upepOrUife) {
+      // Tam panel negatif
+      if (anyClin) {
+        verdict = {
+          cls:'v-amber', icon:'?', title:'Standart panel negatif — klinik şüphe sürüyorsa ileri tetkik',
+          msg:'Serum IFE + sFLC + idrar tetkiki negatif (>%99 duyarlılık). Ancak renal bulgu varlığı sürüyorsa: kazanılmış Fanconi sendromu (intrastoplazmik kristaller), düşük tümör yüklü AL, MGRS\'nin nadir varyantları kaçabilir → renal biyopsi.'
+        };
+        nextSteps.push('Renal biyopsi — düşük tümör yüklü klon için doku tanısı.');
+        nextSteps.push('İdrar IFE → light chain saptama için (idrar IFE daha duyarlı).');
+        nextSteps.push('Kontrol sFLC + IFE 3-6 ay aralarla (klon zamanla saptanabilir hale gelebilir).');
+      } else {
+        verdict = {
+          cls:'v-green', icon:'✓', title:'Monoklonal gamopati saptanmadı',
+          msg:'Tüm tarama testleri negatif ve girilen klinik veride renal bulgu yok. Mevcut veriyle MGRS olası değil.'
+        };
+        nextSteps.push('Klinik şüphe yoksa rutin takip yeterli; klinik bulgu gelişirse panel tekrar.');
+      }
+    } else {
+      // Eksik panel
+      verdict = {
+        cls:'v-amber', icon:'?', title:'Tarama eksik — yorum sınırlı',
+        msg:'Girilen testler negatif ancak MGRS taraması için <strong>en az serum IFE + sFLC</strong> şart. Bunlardan biri eksikse düşük tümör yüklü klon atlanabilir.'
+      };
+      if (!sifeDone) nextSteps.push('<strong>Serum İmmünfiksasyon</strong> mutlaka istenmeli (en spesifik test).');
+      if (!sflcDone) nextSteps.push('<strong>Serum sFLC (κ/λ)</strong> mutlaka istenmeli (en duyarlı test).');
+      if (!upepOrUife) nextSteps.push('İdrar elektroforezi (UPEP 24h) ± idrar IFE — light chain MGRS\'yi yakalamak için.');
+    }
+  }
+
+  // ===== Render =====
+  const r = document.getElementById('resultPanel');
+  let html = '';
+
+  // Verdict box
+  html += `<div class="verdict ${verdict.cls}">
+    <div class="vicon">${verdict.icon}</div>
+    <div><h3>${verdict.title}</h3><p>${verdict.msg}</p></div>
+  </div>`;
+
+  // Pozitif kanıtlar
+  if (monoclonal_evidence.length) {
+    html += '<div class="panel"><h4>Monoklonal Klon Kanıtları</h4><ul>';
+    monoclonal_evidence.forEach(e => { html += `<li class="pos">• ${e}</li>`; });
+    if (kappaClone && !lambdaClone) html += '<li class="pos"><strong>Klonal hafif zincir tipi:</strong> κ</li>';
+    if (lambdaClone && !kappaClone) html += '<li class="pos"><strong>Klonal hafif zincir tipi:</strong> λ</li>';
+    if (kappaClone && lambdaClone) html += '<li class="warn"><strong>Klonal hafif zincir tipi:</strong> κ + λ (biklonal veya çelişkili sonuçlar — gözden geçir)</li>';
+    if (lcOnly && !intactIg) html += '<li class="pos"><strong>Klon tipi:</strong> izole hafif zincir (light chain only) — AL/LCDD/MIDD ekarte!</li>';
+    if (intactIg && !lcOnly) html += '<li class="pos"><strong>Klon tipi:</strong> intakt immünoglobülin</li>';
+    html += '</ul></div>';
+  }
+
+  // Test sonuçları
+  html += '<div class="panel"><h4>Test Sonuç Detayı</h4><ul>';
+  findings.forEach(f => {
+    let tag = '';
+    if (f.status === 'pos') tag = '<span class="tag tag-pos">pozitif</span>';
+    else if (f.status === 'neg') tag = '<span class="tag tag-neg">negatif</span>';
+    else if (f.status === 'incomplete') tag = '<span class="tag tag-miss">eksik</span>';
+    else if (f.status === 'warn') tag = '<span class="tag tag-miss">uyarı</span>';
+    const cls = f.status === 'pos' ? 'pos' : (f.status === 'warn' ? 'warn' : 'neg');
+    html += `<li class="${cls}"><strong>${f.test}</strong>${tag}<br>${f.text}</li>`;
+  });
+  html += '</ul></div>';
+
+  // Eksik testler
+  if (missing.length) {
+    html += '<div class="panel"><h4>Yapılmamış / Önerilen Testler</h4><ul>';
+    missing.forEach(m => {
+      html += `<li class="warn"><strong>${m.name}</strong> — ${m.why}</li>`;
+    });
+    html += '</ul></div>';
+  }
+
+  // Klinik bulgular özeti
+  if (anyClin) {
+    html += '<div class="panel"><h4>Girilen Klinik Bulgular</h4><ul>';
+    if (clin.proteinuria) html += '<li class="pos">• Açıklanamayan proteinüri</li>';
+    if (clin.aki) html += '<li class="pos">• Açıklanamayan AKI / CKD progresyonu</li>';
+    if (clin.hematuria) html += '<li class="pos">• Glomerüler hematüri</li>';
+    if (clin.biopsy) html += '<li class="pos">• Biyopside monoklonal birikim / amiloid / MIDD / PGNMID paterni</li>';
+    if (!isNaN(egfr)) html += `<li class="neg">• eGFR: ${egfr} mL/dk/1.73m² (${useRenal?'renal κ/λ aralığı kullanıldı':'normal κ/λ aralığı kullanıldı'})</li>`;
+    if (!isNaN(age)) html += `<li class="neg">• Yaş: ${age}</li>`;
+    html += '</ul></div>';
+  }
+
+  // Sonraki adımlar
+  if (nextSteps.length) {
+    html += '<div class="panel"><h4>Önerilen Sonraki Adımlar</h4><ul>';
+    nextSteps.forEach(s => { html += `<li class="pos">• ${s}</li>`; });
+    html += '</ul></div>';
+  }
+
+  // Uyarı: MGRS spesifik patolojiler
+  if (monoclonal_evidence.length > 0 && anyClin) {
+    html += `<div class="panel"><h4>Renal Biyopside Aranacak MGRS Patolojileri</h4>
+      <ul>
+        <li class="pos">• <strong>AL amiloidoz</strong> (Kongo kırmızısı +, EM\'de 8-12 nm rastgele dizilim fibril)</li>
+        <li class="pos">• <strong>Monoclonal Ig deposition disease (MIDD)</strong>: LCDD, HCDD, LHCDD (punktat granüler birikim, tubülobazal membran)</li>
+        <li class="pos">• <strong>Proliferative GN with monoclonal Ig deposits (PGNMID)</strong> (genelde IgG3-κ)</li>
+        <li class="pos">• <strong>İmmünotaktoid glomerülopati</strong> (10-30 nm mikrotübül)</li>
+        <li class="pos">• <strong>Fibriler GN</strong> (DNAJB9 +, 12-24 nm fibril) — monoklonal alt grup MGRS</li>
+        <li class="pos">• <strong>C3 glomerülopati ile MGUS</strong> (alternatif kompleman yolu disregülasyonu)</li>
+        <li class="pos">• <strong>Kriyoglobulinemik GN tip I/II</strong> (özellikle IgM klonla)</li>
+        <li class="pos">• <strong>Light chain proksimal tübülopati / kazanılmış Fanconi sendromu</strong> (intrastoplazmik kristaller)</li>
+        <li class="pos">• <strong>Tübülointerstisyel nefrit + light chain birikimi</strong></li>
+      </ul></div>`;
+  }
+
+  r.innerHTML = html;
+  r.classList.add('show');
+  r.scrollIntoView({behavior:'smooth', block:'start'});
+});
+</script>
+</body>
+</html>
